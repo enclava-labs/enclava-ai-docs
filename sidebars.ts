@@ -15,15 +15,15 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 const sidebars: SidebarsConfig = {
   // Enclava Documentation Sidebar
   tutorialSidebar: [
-    'intro',
     {
       type: 'category',
       label: 'Enclava Platform',
       items: [
-        'enclava-platform/overview',
-        'enclava-platform/architecture',
-        'enclava-platform/api-reference',
-        'enclava-platform/deployment',
+        'overview',
+        'architecture',
+        'api-reference',
+        'deployment',
+        'inference-providers',
       ],
     },
     {
@@ -33,16 +33,6 @@ const sidebars: SidebarsConfig = {
         'confidential-computing/how-it-works',
         'confidential-computing/business-value',
         'confidential-computing/confidential-inference',
-        'confidential-computing/confidential-inference-sources',
-        'confidential-computing/business-value-sources',
-        {
-          type: 'category',
-          label: 'Privatemode',
-          items: [
-            'confidential-computing/privatemode/overview',
-            'confidential-computing/privatemode/threat-profile',
-          ],
-        },
         {
           type: 'category',
           label: 'NVIDIA Confidential Enclaves',
