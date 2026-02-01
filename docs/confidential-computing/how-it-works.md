@@ -2,55 +2,39 @@
 sidebar_position: 1
 ---
 
-# Confidential Computing for Enclava
+# How confidential computing works
 
-## Overview
+When you send data to a cloud server, it gets encrypted in transit and at rest. But during processing, it sits in RAM unencrypted. Anyone with access to that server - cloud admins, malicious insiders, someone with physical access - could theoretically read it.
 
-Enclava uses confidential computing to protect sensitive data during AI processing. This technology ensures your data remains encrypted even while being processed by AI models.
+Confidential computing fixes this. Your data stays encrypted even while being processed, using hardware-enforced isolation called a Trusted Execution Environment (TEE).
 
-## Key Concepts
+## The key concepts
 
-**Trusted Execution Environments (TEEs)**: Hardware-secured areas where data is processed in isolation. Even cloud providers and system administrators cannot access data inside a TEE.
+**Trusted Execution Environments (TEEs)** are hardware-secured areas where the processor itself enforces isolation. Even the cloud provider's admins can't peek inside. Intel SGX, AMD SEV-SNP, and NVIDIA's H100 confidential computing all work this way.
 
-**Remote Attestation**: Cryptographic proof that your workload is running in a genuine, unmodified TEE before processing begins.
+**Remote attestation** lets you verify, before sending sensitive data, that you're actually talking to a real TEE running the expected code. The secure processor cryptographically signs a measurement of what's running. You check that signature against certificates from the hardware vendor.
 
-**End-to-End Encryption**: Data remains encrypted from client to TEE, during processing, and back to client.
+**End-to-end encryption** means data is encrypted on your device, stays encrypted during transit, gets decrypted only inside the TEE, and leaves encrypted. The path from you to the enclave is sealed.
 
-## Security Guarantees
+## What TEEs protect against
 
-### What TEEs Protect Against
-- **Cloud Provider Access**: Administrators cannot view your data
-- **Host OS Compromise**: Malicious software on the host cannot access TEE memory
-- **Physical Attacks**: Hardware-level memory encryption prevents physical extraction
-- **Co-tenant Threats**: Other workloads on the same hardware cannot access your data
+- **Cloud provider snooping** - admins can't access TEE memory
+- **Compromised host OS** - malware on the server can't reach the enclave
+- **Physical attacks** - memory encryption defeats cold boot attacks
+- **Other tenants** - workloads on the same hardware are isolated
 
-### Known Limitations
-- Some side-channel attacks remain partially mitigated
-- Performance overhead of 3-5% for encryption operations
-- Requires trust in hardware manufacturer's implementation
+## What TEEs don't protect against
 
-## Technologies Used by Enclava
+- Side-channel attacks (partially mitigated, research ongoing)
+- Bugs in the code running inside the enclave
+- A compromised hardware vendor
+- You not actually verifying attestation before sending data
 
-### NVIDIA H100 TEEs
-- Hardware-accelerated AI inference with GPU memory encryption
-- Multi-Instance GPU (MIG) for secure workload isolation
-- Used for high-performance model serving
+## Enclava's approach
 
-Learn more: [NVIDIA Confidential Computing](https://developer.nvidia.com/confidential-computing)
+Enclava uses two TEE-based inference providers:
 
-### privatemode.ai
-- Confidential LLM inference service
-- No data retention or logging
-- Verified TEE deployment with attestation
+- **NVIDIA H100 GPUs** with hardware memory encryption for high-performance inference
+- **Private Mode** and **Redpill** for TEE-protected LLM processing
 
-Learn more: [privatemode.ai Security](https://privatemode.ai/security)
-
-## Further Reading
-
-- [Confidential Computing Consortium](https://confidentialcomputing.io/) - Industry standards and best practices
-- [Intel SGX Documentation](https://www.intel.com/content/www/us/en/developer/tools/software-guard-extensions/overview.html)
-- [AMD SEV Technology](https://www.amd.com/en/developer/sev.html)
-
----
-
-*For detailed implementation specifics, see the [NVIDIA TEE](/confidential-computing/nvidia-enclaves/overview) and [privatemode.ai](/confidential-computing/privatemode/overview) sections.*
+For details on specific implementations, see [NVIDIA enclaves](/confidential-computing/nvidia-enclaves/overview) and [inference providers](/inference-providers).

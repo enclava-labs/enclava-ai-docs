@@ -148,6 +148,6 @@ Training investment is modest. Security teams need to understand attestation (ab
 ### Enclava resources
 
 - [How Confidential Computing Works](/confidential-computing/how-it-works) — Technical deep dive
-- [Enclava Platform Architecture](/enclava-platform/architecture) — Our implementation details
-- [Privatemode.ai Overview](/confidential-computing/privatemode/overview) — Confidential LLM inference
+- [Enclava Platform Architecture](/architecture) — Our implementation details
+- [Inference Providers](/inference-providers) — Confidential LLM inference
 - [NVIDIA Enclaves](/confidential-computing/nvidia-enclaves/overview) — GPU-based confidential AI

@@ -168,5 +168,5 @@ Deployment is simpler than you might expect.
 ### Enclava resources
 
 - [How Confidential Computing Works](/confidential-computing/how-it-works) — Technical deep dive
-- [Enclava Platform Architecture](/enclava-platform/architecture) — Our implementation
-- [Privatemode.ai Overview](/confidential-computing/privatemode/overview) — Zero-retention LLM inference
+- [Enclava Platform Architecture](/architecture) — Our implementation
+- [Inference Providers](/inference-providers) — Zero-retention LLM inference

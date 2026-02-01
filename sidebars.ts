@@ -1,29 +1,141 @@
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
-// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
-
-/**
- * Creating a sidebar enables you to:
- - create an ordered group of docs
- - render a sidebar for each doc of that group
- - provide next/previous navigation
-
- The sidebars can be generated from the filesystem, or explicitly defined here.
-
- Create as many sidebars as you want.
- */
 const sidebars: SidebarsConfig = {
-  // Enclava Documentation Sidebar
-  tutorialSidebar: [
+  docs: [
+    'overview',
     {
       type: 'category',
-      label: 'Enclava Platform',
+      label: 'Getting Started',
       items: [
-        'overview',
-        'architecture',
-        'api-reference',
-        'deployment',
-        'inference-providers',
+        'getting-started/index',
+        'getting-started/installation',
+        'getting-started/first-steps',
+        'getting-started/architecture',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'OpenAI API',
+      items: [
+        'openai-api/index',
+        'openai-api/chat-completions',
+        'openai-api/embeddings',
+        'openai-api/models',
+        {
+          type: 'category',
+          label: 'Integrations',
+          items: [
+            'openai-api/integrations/curl',
+            'openai-api/integrations/python',
+            'openai-api/integrations/javascript',
+            'openai-api/integrations/langchain',
+            'openai-api/integrations/llamaindex',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
+      label: 'RAG',
+      items: [
+        'rag/index',
+        'rag/collections',
+        'rag/uploading',
+        'rag/searching',
+        'rag/managing',
+        {
+          type: 'category',
+          label: 'Examples',
+          items: [
+            'rag/examples/upload',
+            'rag/examples/bulk-upload',
+            'rag/examples/search',
+            'rag/examples/rag-chat',
+            'rag/examples/managing',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Chatbots',
+      items: [
+        'chatbots/index',
+        'chatbots/creating-chatbots',
+        'chatbots/chatting',
+        'chatbots/managing',
+        {
+          type: 'category',
+          label: 'Examples',
+          items: [
+            'chatbots/examples/python',
+            'chatbots/examples/javascript',
+            'chatbots/examples/streaming',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Agents',
+      items: [
+        'agents/index',
+        'agents/creating-agents',
+        'agents/tool-calling',
+        'agents/tools',
+        'agents/chatting',
+        'agents/managing',
+        {
+          type: 'category',
+          label: 'Examples',
+          items: [
+            'agents/examples/rag-web-search',
+            'agents/examples/code-execution',
+            'agents/examples/multi-step',
+            'agents/examples/direct-tools',
+            'agents/examples/javascript',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Tools',
+      items: [
+        'tools/index',
+        'tools/builtin-tools',
+        'tools/rag-search',
+        'tools/web-search',
+        'tools/code-execution',
+        {
+          type: 'category',
+          label: 'MCP Servers',
+          items: [
+            'tools/mcp/index',
+            'tools/mcp/setup',
+            'tools/mcp/creating',
+            'tools/mcp/examples',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Prompt Templates',
+      items: [
+        'prompt-templates/index',
+        'prompt-templates/creating',
+        'prompt-templates/using',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Authentication',
+      items: [
+        'authentication/index',
+        'authentication/api-keys',
+        'authentication/permissions',
+        'authentication/management',
       ],
     },
     {
@@ -35,7 +147,7 @@ const sidebars: SidebarsConfig = {
         'confidential-computing/confidential-inference',
         {
           type: 'category',
-          label: 'NVIDIA Confidential Enclaves',
+          label: 'NVIDIA Enclaves',
           items: [
             'confidential-computing/nvidia-enclaves/overview',
             'confidential-computing/nvidia-enclaves/threat-model',
@@ -43,6 +155,9 @@ const sidebars: SidebarsConfig = {
         },
       ],
     },
+    'deployment',
+    'api-reference',
+    'inference-providers',
   ],
 };
 
