@@ -32,7 +32,7 @@ For programmatic access, there are two APIs:
 The fastest path:
 
 ```bash
-git clone https://github.com/enclava/enclava
+git clone https://github.com/enclava-ai/enclava.git
 cd enclava
 cp .env.example .env
 docker compose up

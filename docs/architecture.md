@@ -6,7 +6,7 @@ sidebar_position: 2
 
 ## System Overview
 
-Enclava is a open source AI platform.
+Enclava is an open source AI platform with multi-provider confidential inference.
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -16,17 +16,23 @@ Enclava is a open source AI platform.
                            │
 ┌─────────────────────────────────────────────────────┐
 │                    API Gateway                      │
-│     Public API (/api/v1) | Chatbot  API (/api-int)  │
+│     Public API (/api/v1) | Internal API (/api-int)  │
 └─────────────────────────────────────────────────────┘
                            │
 ┌─────────────────────────────────────────────────────┐
 │                  Backend Services                   │
 │   FastAPI | Plugins | Modules | Background Tasks    │
 └─────────────────────────────────────────────────────┘
-                           │
+            │                           │
+┌───────────────────────┐   ┌───────────────────────┐
+│      LLM Service      │   │    Data Layer         │
+│  Provider Routing     │   │ PostgreSQL | Redis    │
+│  Model Discovery      │   │ Qdrant | File Storage │
+└───────────────────────┘   └───────────────────────┘
+            │
 ┌─────────────────────────────────────────────────────┐
-│              Data & AI Infrastructure               │
-│  PostgreSQL | Redis | Qdrant | privatemode.ai TEE   │
+│            TEE Inference Providers                  │
+│     Private Mode (EU)  |  RedPill (US)              │
 └─────────────────────────────────────────────────────┘
 ```
 
@@ -50,6 +56,53 @@ Enclava is a open source AI platform.
 | Redis | Caching & sessions | Fast key-value storage |
 | Qdrant | Vector database | RAG embeddings and semantic search |
 | File Storage | Documents | Local filesystem with encryption |
+
+## Inference Provider Routing
+
+Enclava routes LLM requests through multiple TEE-protected inference providers.
+
+### Multi-Provider Architecture
+
+```
+┌─────────────────────────────────────────┐
+│              LLM Service                │
+│  ┌─────────────────────────────────┐    │
+│  │     Provider Router             │    │
+│  │  - Model → Provider mapping     │    │
+│  │  - Priority-based selection     │    │
+│  │  - Chatbot preferences          │    │
+│  └─────────────────────────────────┘    │
+│                   │                     │
+│  ┌────────────────┴────────────────┐    │
+│  ▼                                 ▼    │
+│ ┌─────────────┐           ┌─────────────┐
+│ │PrivateMode  │           │  RedPill    │
+│ │ Priority: 1 │           │ Priority: 2 │
+│ │ Region: EU  │           │ Region: US  │
+│ └─────────────┘           └─────────────┘
+└─────────────────────────────────────────┘
+```
+
+### Provider Selection
+
+| Factor | Description |
+|--------|-------------|
+| Model availability | Only providers supporting the requested model |
+| Priority | Lower priority number = preferred provider |
+| Chatbot preferences | Chatbots can specify preferred providers |
+| Health status | Unhealthy providers are skipped |
+| Attestation | RedPill requires valid attestation |
+
+### Resilience
+
+Each provider has independent resilience settings:
+
+- **Retry logic** - Automatic retries with exponential backoff
+- **Circuit breaker** - Disable unhealthy providers temporarily
+- **Timeout handling** - Per-provider timeout configuration
+- **Rate limiting** - Respect provider rate limits
+
+See [Inference Providers](/inference-providers) for provider-specific details.
 
 ## API Architecture
 

@@ -2,16 +2,27 @@
 sidebar_position: 5
 ---
 
-# Inference providers
+# Inference Providers
 
 Enclava routes inference requests through providers that run models inside hardware-protected enclaves. Your prompts and responses stay encrypted during processing - the provider's infrastructure can't read them.
 
-## Current providers
+## Multi-Provider Routing
 
-| Provider | Region | What it is |
-|----------|--------|------------|
-| [Private Mode](https://privatemode.ai) | EU | Single TEE provider by Edgeless Systems |
-| [Redpill](https://redpill.ai) | US | Aggregator routing to multiple TEE backends |
+Enclava uses a pluggable multi-provider architecture. When you make an inference request, the platform:
+
+1. **Identifies available providers** for the requested model
+2. **Selects by priority** - PrivateMode (EU) is primary, RedPill (US) is secondary
+3. **Respects preferences** - Chatbots can specify preferred providers
+4. **Handles failover** - Automatic fallback if a provider is unhealthy
+
+You don't need to specify providers in your API calls - routing is automatic.
+
+## Current Providers
+
+| Provider | Region | Priority | Focus |
+|----------|--------|----------|-------|
+| [Private Mode](https://privatemode.ai) | EU | 1 (primary) | EU data residency, Intel SGX/AMD SEV |
+| [RedPill](https://redpill.ai) | US | 2 (secondary) | Multi-backend aggregator, confidential-only models |
 
 ## Private Mode
 
@@ -26,14 +37,22 @@ Compliance-wise, they claim GDPR compliance (Articles 25 & 32), HIPAA eligibilit
 
 Docs: [docs.privatemode.ai](https://docs.privatemode.ai)
 
-## Redpill
+## RedPill
 
-Redpill takes a different approach - it's an aggregator that routes requests to various confidential compute backends. You get access to 50+ models (DeepSeek V3, Qwen, Llama, GPT-4o, Claude) through a single API.
+RedPill aggregates multiple confidential compute backends. Through Enclava, you get access to **confidential-only models** that run entirely within TEEs.
+
+**Confidential model prefixes** (exposed through Enclava):
+- `phala/*` - Phala Network TEE models
+- `tinfoil/*` - Tinfoil confidential models
+- `nearai/*` - NEAR AI confidential models
+
+Non-confidential models are filtered out - Enclava only routes to fully TEE-protected backends.
 
 What's interesting:
-- Their codebase is open source, so you can audit it
-- They provide an anonymity layer for third-party models - OpenAI or Anthropic don't see who you are
-- HIPAA-ready, designed for use cases like attorney-client privilege
+- Open source codebase you can audit
+- Anonymity layer for third-party models - OpenAI/Anthropic don't see who you are
+- HIPAA-ready, designed for attorney-client privilege use cases
+- Continuous attestation verification
 
 Docs: [docs.redpill.ai](https://docs.redpill.ai)
 
@@ -47,3 +66,40 @@ Both providers use the same basic security model:
 - **Network sniffing gets you nothing** - TLS plus TEE encryption
 
 You're trusting that Intel/AMD implemented their TEE correctly and that the cryptography holds. You should also verify attestation before sending sensitive data - that's what proves you're actually talking to a real enclave.
+
+## Provider Capabilities
+
+| Capability | Private Mode | RedPill |
+|------------|--------------|---------|
+| Chat completions | Yes | Yes |
+| Streaming | Yes | Yes |
+| Embeddings | Yes | Yes |
+| Vision models | Yes | Yes |
+| Function calling | Yes | Yes |
+| TEE protection | Yes | Yes |
+| Attestation | On request | Continuous |
+
+## Resilience Configuration
+
+Each provider operates independently with its own resilience settings:
+
+| Setting | Private Mode | RedPill |
+|---------|--------------|---------|
+| Rate limit | 20 req/min | 60 req/min |
+| Timeout | 60 seconds | 60 seconds |
+| Max retries | 3 | 3 |
+| Circuit breaker threshold | 5 failures | 5 failures |
+| Circuit breaker reset | 120 seconds | 120 seconds |
+
+When a provider hits its circuit breaker threshold, it's temporarily disabled. Requests automatically route to the next available provider.
+
+## Model Discovery
+
+Enclava dynamically discovers available models from each provider at startup and periodically refreshes the list. To see available models:
+
+```bash
+curl -X GET http://localhost/api/v1/models \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+Response includes model capabilities (chat, vision, embeddings) and which provider serves each model.

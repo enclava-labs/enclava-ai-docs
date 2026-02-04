@@ -121,6 +121,23 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Extract',
+      items: [
+        'extract/index',
+        'extract/templates',
+        'extract/processing',
+        {
+          type: 'category',
+          label: 'Examples',
+          items: [
+            'extract/examples/python',
+            'extract/examples/javascript',
+          ],
+        },
+      ],
+    },
+    {
+      type: 'category',
       label: 'Prompt Templates',
       items: [
         'prompt-templates/index',
