@@ -7,7 +7,7 @@ Deploy Enclava using Docker Compose for a complete, production-ready setup.
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/enclava-ai/enclava.git
+git clone https://github.com/enclava-labs/enclava.git
 cd enclava
 ```
 

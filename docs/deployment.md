@@ -20,7 +20,7 @@ Get Enclava running locally in under 5 minutes:
 
 ```bash
 # Clone the repository
-git clone https://github.com/enclava-ai/enclava.git
+git clone https://github.com/enclava-labs/enclava.git
 cd enclava
 
 # Copy environment variables
@@ -298,109 +298,3 @@ aws s3 cp "enclava_backup_${DATE}.sql.gz" s3://your-backup-bucket/
 
 **Ubuntu/Debian (UFW):**
 ```bash
-# Basic firewall setup
-ufw default deny incoming
-ufw default allow outgoing
-ufw allow ssh
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw enable
-```
-
-**Docker Network Security:**
-```yaml
-# Isolated network
-networks:
-  enclava-net:
-    driver: bridge
-    internal: false
-    ipam:
-      config:
-        - subnet: 172.20.0.0/16
-```
-
-```
-
-**Log Aggregation:**
-```bash
-# View all service logs
-docker compose logs -f
-
-# Specific service logs
-docker compose logs -f enclava-backend
-docker compose logs -f enclava-frontend
-
-# Follow new logs only
-docker compose logs -f --tail=100
-```
-
-### Metrics & Analytics
-
-**Built-in Analytics:**
-- Request tracking and response times
-- API usage by key and model
-- Error rates and status codes
-- Cost tracking and budget monitoring
-
-**External Monitoring:**
-```yaml
-# Add Prometheus metrics
-enclava-prometheus:
-  image: prom/prometheus
-  ports:
-    - "9090:9090"
-  volumes:
-    - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
-    
-enclava-grafana:
-  image: grafana/grafana
-  ports:
-    - "3001:3000"
-  volumes:
-    - grafana-data:/var/lib/grafana
-```
-
-
-
-**Migration Failures:**
-```bash
-# Check migration status
-docker compose exec enclava-backend alembic current
-
-# View migration history
-docker compose exec enclava-backend alembic history
-
-# Run specific migration
-docker compose exec enclava-backend alembic upgrade head
-```
-
-### Recovery Procedures
-
-**Database Recovery:**
-```bash
-# Stop services
-docker compose stop enclava-backend
-
-# Restore from backup
-gunzip < backup/enclava_20240115.sql.gz | \
-  docker compose exec -T enclava-postgres psql -U enclava_user -d enclava_db
-
-# Restart services
-docker compose start enclava-backend
-```
-
-**Complete System Recovery:**
-```bash
-# Stop all services
-docker compose down
-
-# Restore volumes
-docker volume rm enclava_enclava-postgres-data
-docker volume create enclava_enclava-postgres-data
-
-# Restore from backup and restart
-docker compose up -d
-```
-
---
-
